@@ -17,8 +17,8 @@ bundle = load_bundle()
 cats = bundle["categories"]
 metrics = bundle["metrics"]
 
-st.title("🚗 Malaysia Motor 14-Factor Commercial & Statutory Rating Tool")
-st.caption("Interactive Streamlit version of Motor_Rating_Tool_Full.xlsx with live 4-model switching.")
+st.title("🚗 Malaysia Motor Commercial Rating Tool")
+st.caption("Interactive Streamlit version of Motor Rating Tool_Full with live 4-model switching.")
 
 # ==============================================================================
 # MODEL ENGINE TOGGLE
@@ -36,10 +36,23 @@ model_choice = st.radio(
 
 m_info = metrics[model_choice]
 mc1, mc2, mc3, mc4 = st.columns(4)
-mc1.metric("Active Engine", model_choice.split(". ")[1])
-mc2.metric("Normalized Gini", f"{m_info['Gini']:.4f}")
-mc3.metric("Overall A/E Ratio", f"{m_info['AE']:.4f}")
-mc4.metric("Test Tweedie Deviance", f"{m_info['Deviance']:.4f}")
+
+def compact_kpi(col, label, value):
+    col.markdown(
+        f"""
+        <div style="padding: 6px 10px; border-radius: 6px; border: 1px solid rgba(128,128,128,0.2);">
+            <div style="font-size: 0.75rem; opacity: 0.75; margin-bottom: 2px;">{label}</div>
+            <div style="font-size: 1.05rem; font-weight: 600;">{value}</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+compact_kpi(mc1, "Active Engine", model_choice.split(". ")[1])
+compact_kpi(mc2, "Normalized Gini", f"{m_info['Gini']:.4f}")
+compact_kpi(mc3, "Overall A/E Ratio", f"{m_info['AE']:.4f}")
+compact_kpi(mc4, "Test Tweedie Deviance", f"{m_info['Deviance']:.4f}")
+
 
 st.divider()
 
@@ -170,12 +183,12 @@ else:
         {"Line Item": "Annual Pure Premium (1.0 Exposure)", "Amount / Value": f"RM {annual_pure:,.2f}", "Rule / Formula Notes": f"Technical Risk Cost (1 Year) via {model_choice.split('. ')[1]}"},
         {"Line Item": "Policy Pure Premium (Exposure-Adjusted)", "Amount / Value": f"RM {policy_pure:,.2f}", "Rule / Formula Notes": f"Annual Pure Premium × {exposure:.2f} Exposure"},
         {"Line Item": "Fixed Policy Expense", "Amount / Value": f"RM {fixed_exp:,.2f}", "Rule / Formula Notes": "Fixed Dollar Add-on"},
-        {"Line Item": "Variable Expense Amount", "Amount / Value": f"RM {var_exp_amt:,.2f}", "Rule / Formula Notes": f"{var_exp_pct100:.1f}% of Gross Office Premium"},
-        {"Line Item": "Commission Amount", "Amount / Value": f"RM {comm_amt:,.2f}", "Rule / Formula Notes": f"{comm_pct100:.1f}% of Gross Office Premium"},
-        {"Line Item": "Target Profit Margin Amount", "Amount / Value": f"RM {profit_amt:,.2f}", "Rule / Formula Notes": f"{profit_pct100:.1f}% of Gross Office Premium"},
+        {"Line Item": "Variable Expense Amount", "Amount / Value": f"RM {var_exp_amt:,.2f}", "Rule / Formula Notes": f"{var_exp_pct*100:.1f}% of Gross Office Premium"},
+        {"Line Item": "Commission Amount", "Amount / Value": f"RM {comm_amt:,.2f}", "Rule / Formula Notes": f"{comm_pct*100:.1f}% of Gross Office Premium"},
+        {"Line Item": "Target Profit Margin Amount", "Amount / Value": f"RM {profit_amt:,.2f}", "Rule / Formula Notes": f"{profit_pct*100:.1f}% of Gross Office Premium"},
         {"Line Item": "Loaded Gross Premium (Pre-Floor)", "Amount / Value": f"RM {loaded_gross:,.2f}", "Rule / Formula Notes": "(Policy Pure + Fixed Exp) / (1 - Var Exp% - Comm% - Profit%)"},
         {"Line Item": "Gross Office Premium (After Min Floor)", "Amount / Value": f"RM {gross_office:,.2f}", "Rule / Formula Notes": f"MAX(Loaded Gross, RM {min_floor:,.2f} Floor) → {'Floor Triggered' if floor_triggered else 'Above Floor'}"},
-        {"Line Item": "Service Tax / SST", "Amount / Value": f"RM {sst_amt:,.2f}", "Rule / Formula Notes": f"{sst_pct100:.1f}% of Gross Office Premium"},
+        {"Line Item": "Service Tax / SST", "Amount / Value": f"RM {sst_amt:,.2f}", "Rule / Formula Notes": f"{sst_pct*100:.1f}% of Gross Office Premium"},
         {"Line Item": "Stamp Duty", "Amount / Value": f"RM {stamp_duty:,.2f}", "Rule / Formula Notes": "Fixed Statutory Duty"},
         {"Line Item": "Total Customer Payable (Incl. SST & Stamp Duty)", "Amount / Value": f"RM {total_payable:,.2f}", "Rule / Formula Notes": "Gross Office Premium + SST + Stamp Duty"},
         ]
